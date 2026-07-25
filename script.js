@@ -54,15 +54,58 @@
       }, 1100);
     }
 
+    /* Preload + decode every <img> on the page up front so nothing ever
+       pops in later while scrolling — the preloader stays up until every
+       one of them has finished loading (or errored out; a broken asset
+       must never hang the whole site behind the loading screen). */
+    var imageUrls = [];
+    Array.prototype.forEach.call(document.querySelectorAll("img[src]"), function (img) {
+      if (imageUrls.indexOf(img.src) === -1) imageUrls.push(img.src);
+    });
+    var imagesTotal = imageUrls.length;
+    var imagesLoaded = 0;
+    var imagesReady = imagesTotal === 0;
+
+    function preloadOne(url) {
+      return new Promise(function (resolve) {
+        var img = new Image();
+        function settle() {
+          imagesLoaded++;
+          resolve();
+        }
+        img.onload = function () {
+          if (img.decode) {
+            img.decode().then(settle).catch(settle);
+          } else {
+            settle();
+          }
+        };
+        img.onerror = settle;
+        img.src = url;
+      });
+    }
+
+    var allImagesPromise = imagesReady
+      ? Promise.resolve()
+      : Promise.all(imageUrls.map(preloadOne)).then(function () {
+          imagesReady = true;
+        });
+
+    // Safety net in case an image never resolves, e.g. a stalled request.
+    window.setTimeout(function () {
+      imagesReady = true;
+    }, 15000);
+
     if (prefersReducedMotion) {
       setPercent(100);
-      finish();
+      allImagesPromise.then(finish);
+      window.setTimeout(finish, 15000);
       return;
     }
 
     /* glowing floating particles */
     if (particlesWrap) {
-      for (var i = 0; i < 12; i++) {
+      for (var i = 0; i < 7; i++) {
         var particle = document.createElement("span");
         particle.className = "pl-particle";
         particle.style.setProperty("--px", (Math.random() * 100).toFixed(1) + "%");
@@ -91,7 +134,7 @@
 
     /* progress: a deliberate, time-based easing curve so the reveal always
        feels cinematic — a fast cached load can't rush past it, and a slow
-       one just holds near 99% until the page is actually ready. */
+       one just holds near 99% until every image is actually decoded. */
     var DURATION = 2400; // ms — minimum time the ring takes to fill
     var startTime = null;
     var loaded = false;
@@ -99,10 +142,6 @@
     window.addEventListener("load", function () {
       loaded = true;
     });
-    // Safety net in case 'load' never resolves (e.g. a stalled lazy resource).
-    window.setTimeout(function () {
-      loaded = true;
-    }, 5000);
 
     function easeOutCubic(t) {
       return 1 - Math.pow(1 - t, 3);
@@ -112,8 +151,10 @@
       if (done) return;
       if (startTime === null) startTime = now;
       var t = Math.min((now - startTime) / DURATION, 1);
-      var display = easeOutCubic(t) * 100;
-      var ready = t >= 1 && loaded;
+      var timeProgress = easeOutCubic(t) * 100;
+      var imageProgress = imagesTotal ? (imagesLoaded / imagesTotal) * 100 : 100;
+      var display = Math.max(timeProgress, imageProgress);
+      var ready = t >= 1 && loaded && imagesReady;
       if (!ready) display = Math.min(display, 99);
       setPercent(display);
 
@@ -133,7 +174,7 @@
     field.className = "bubble-field";
     field.setAttribute("aria-hidden", "true");
 
-    var count = prefersReducedMotion ? 0 : 14;
+    var count = prefersReducedMotion ? 0 : 8;
     for (var i = 0; i < count; i++) {
       var b = document.createElement("span");
       b.className = "bubble";
@@ -151,7 +192,7 @@
     var field = document.getElementById("heroDust");
     if (!field || prefersReducedMotion) return;
 
-    var count = 22;
+    var count = 12;
     for (var i = 0; i < count; i++) {
       var d = document.createElement("span");
       d.className = "dust";
@@ -168,7 +209,7 @@
     var field = document.getElementById("textcardPetals");
     if (!field || prefersReducedMotion) return;
 
-    var count = 10;
+    var count = 6;
     for (var i = 0; i < count; i++) {
       var p = document.createElement("span");
       p.className = "petal";
@@ -263,6 +304,30 @@
     update();
   }
 
+  /* ---------------------------- Scroll performance guard ---------------------------- */
+  // Marks <body> as "is-scrolling" for the brief window while the user is
+  // actively scrolling, so CSS can pause the handful of decorative infinite
+  // animations that repaint every frame (background-position / filter
+  // sweeps) instead of just translating a GPU layer. They resume the
+  // instant scrolling stops, so nothing visually static ever appears —
+  // the site just stops paying for their paint cost mid-scroll, which is
+  // exactly when it matters most.
+  function initScrollPerfGuard() {
+    if (prefersReducedMotion) return;
+    var stopTimer = null;
+    window.addEventListener(
+      "scroll",
+      function () {
+        document.body.classList.add("is-scrolling");
+        if (stopTimer) window.clearTimeout(stopTimer);
+        stopTimer = window.setTimeout(function () {
+          document.body.classList.remove("is-scrolling");
+        }, 200);
+      },
+      { passive: true }
+    );
+  }
+
   /* ---------------------------- Mouse spotlight glow ---------------------------- */
   function initMouseGlow() {
     if (prefersReducedMotion) return;
@@ -324,7 +389,7 @@
 
     var target = new Date(2026, 7, 8, 0, 0, 0).getTime(); // 08 August 2026
     var FLOWERS = ["🌸", "🌺", "🌼", "🌷"];
-    var MAX_PARTICLES = 40;
+    var MAX_PARTICLES = 24;
 
     function pick(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
@@ -398,7 +463,7 @@
 
     function emitBurst() {
       if (prefersReducedMotion) return;
-      var count = 15 + Math.floor(Math.random() * 11); // 15–25
+      var count = 8 + Math.floor(Math.random() * 7); // 8–14
       for (var i = 0; i < count; i++) {
         (function (delay) {
           window.setTimeout(function () {
@@ -729,7 +794,7 @@
     var colors = ["#eecb84", "#f3b9d3", "#dcecfb", "#e8e0f8", "#cc9f4d"];
 
     function burst() {
-      var count = 46;
+      var count = 26;
       for (var i = 0; i < count; i++) {
         var piece = document.createElement("span");
         piece.className = "confetti-piece";
@@ -777,6 +842,7 @@
     safeInit(initTextcardPetals);
     safeInit(initScrollReveal);
     safeInit(initScrollEffects);
+    safeInit(initScrollPerfGuard);
     safeInit(initMouseGlow);
     safeInit(initFrameTapEffect);
     safeInit(initCountdown);

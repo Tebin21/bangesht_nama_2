@@ -69,7 +69,7 @@ img, svg { max-width: 100%; display: block; }
   --radius-md: 20px;
   --radius-sm: 12px;
   --section-pad-x: clamp(1.25rem, 5vw, 3.5rem);
-  --section-pad-y: clamp(1.75rem, 4vw, 2.75rem);
+  --section-pad-y: clamp(2.5rem, 6vw, 4.5rem);
 
   /* motion */
   --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
@@ -240,8 +240,8 @@ body::before {
 /* ---------------------------- Glassmorphism ---------------------------- */
 .glass {
   background: var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--glass-shadow);
@@ -618,7 +618,7 @@ body.in-gallery-grid .section-nav {
   position: absolute;
   inset: -60% -20%;
   background: radial-gradient(circle at center, rgba(255, 251, 235, .28) 0%, rgba(255, 251, 235, .14) 45%, transparent 72%);
-  filter: blur(20px);
+  filter: blur(14px);
   z-index: -1;
   pointer-events: none;
 }
@@ -653,7 +653,7 @@ body.loaded .hero-title {
   position: absolute;
   inset: -35% -15%;
   background: radial-gradient(circle at center, rgba(255, 251, 235, .28) 0%, rgba(255, 251, 235, .14) 45%, transparent 70%);
-  filter: blur(36px);
+  filter: blur(24px);
   z-index: -1;
   pointer-events: none;
 }
@@ -792,16 +792,14 @@ body.loaded .hero-decor .deco { opacity: .9; }
   background: linear-gradient(160deg,
     rgba(255, 253, 248, .76) 0%, rgba(253, 244, 224, .58) 45%, rgba(238, 203, 132, .3) 100%);
   background-size: 200% 200%;
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(15px) saturate(160%);
+  -webkit-backdrop-filter: blur(15px) saturate(160%);
   border: 1.4px solid rgba(216, 178, 110, .8);
   box-shadow:
-    0 0 130px 10px rgba(255, 214, 153, .32),
-    0 40px 90px rgba(140, 100, 140, .2),
-    0 14px 36px rgba(204, 159, 77, .22),
+    0 0 70px 6px rgba(255, 214, 153, .28),
+    0 24px 54px rgba(140, 100, 140, .2),
     inset 0 1px 0 rgba(255, 255, 255, .9),
-    inset 0 0 0 1px rgba(255, 241, 209, .55),
-    inset 0 0 60px rgba(255, 248, 230, .5);
+    inset 0 0 36px rgba(255, 248, 230, .5);
   overflow: hidden;
   isolation: isolate;
   opacity: 0;
@@ -959,7 +957,7 @@ body.loaded .hero-decor .deco { opacity: .9; }
   z-index: 0;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(238,203,132,.55), rgba(243,185,211,.34) 45%, transparent 74%);
-  filter: blur(48px);
+  filter: blur(32px);
   opacity: 0;
   transition: opacity 1.3s var(--ease-lux);
   animation: frameGlowPulse 6s ease-in-out infinite;
@@ -1000,8 +998,8 @@ body.loaded .hero-decor .deco { opacity: .9; }
   padding: 9px;
   background: linear-gradient(200deg, rgba(255,255,255,.88), rgba(255,255,255,.32));
   border: 1px solid rgba(255,255,255,.75);
-  backdrop-filter: blur(8px) saturate(160%);
-  -webkit-backdrop-filter: blur(8px) saturate(160%);
+  backdrop-filter: blur(6px) saturate(150%);
+  -webkit-backdrop-filter: blur(6px) saturate(150%);
   box-shadow: inset 0 0 34px rgba(255,255,255,.4);
 }
 
@@ -1145,7 +1143,7 @@ body.loaded .hero-decor .deco { opacity: .9; }
   z-index: 0;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(238,203,132,.5), rgba(255,246,223,.3) 45%, transparent 72%);
-  filter: blur(36px);
+  filter: blur(24px);
   opacity: .7;
   animation: frameGlowPulse 5s ease-in-out infinite;
   pointer-events: none;
@@ -1185,8 +1183,8 @@ body.loaded .hero-decor .deco { opacity: .9; }
   border-radius: 26px;
   overflow: hidden;
   background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,.15));
-  backdrop-filter: blur(10px) saturate(160%);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(7px) saturate(150%);
+  -webkit-backdrop-filter: blur(7px) saturate(150%);
   border: 1px solid rgba(255,255,255,.75);
   box-shadow: inset 0 0 40px rgba(255,255,255,.35), inset 0 2px 0 rgba(255,255,255,.6);
   display: flex;
@@ -1238,7 +1236,7 @@ body.loaded .hero-decor .deco { opacity: .9; }
   z-index: 0;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(243,185,211,.55), rgba(238,203,132,.3) 50%, transparent 74%);
-  filter: blur(40px);
+  filter: blur(26px);
   opacity: .7;
   animation: frameGlowPulse 5.5s ease-in-out infinite;
   pointer-events: none;
@@ -1281,8 +1279,8 @@ body.loaded .hero-decor .deco { opacity: .9; }
   border-radius: 24px;
   overflow: hidden;
   background: linear-gradient(160deg, var(--c-pink), var(--c-cream));
-  backdrop-filter: blur(10px) saturate(160%);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(7px) saturate(150%);
+  -webkit-backdrop-filter: blur(7px) saturate(150%);
   box-shadow: inset 0 0 40px rgba(255,255,255,.4), inset 0 2px 0 rgba(255,255,255,.65);
   display: flex;
   align-items: center;
@@ -1396,7 +1394,7 @@ body.loaded .hero-decor .deco { opacity: .9; }
   z-index: -1;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(238,203,132,.55), rgba(243,185,211,.35) 45%, transparent 72%);
-  filter: blur(22px);
+  filter: blur(15px);
   opacity: .55;
   animation: frameGlowPulse 4.5s ease-in-out infinite;
   transition: opacity var(--dur-fast) var(--ease-lux), transform var(--dur-fast) var(--ease-lux);
@@ -1432,8 +1430,8 @@ body.loaded .hero-decor .deco { opacity: .9; }
   gap: .6rem;
   overflow: hidden;
   border: 1px solid rgba(255,255,255,.7);
-  backdrop-filter: blur(6px) saturate(160%);
-  -webkit-backdrop-filter: blur(6px) saturate(160%);
+  backdrop-filter: blur(4px) saturate(150%);
+  -webkit-backdrop-filter: blur(4px) saturate(150%);
 }
 .frame-photo-inner::before {
   content: "";
@@ -1548,14 +1546,13 @@ body.loaded .hero-decor .deco { opacity: .9; }
     radial-gradient(120% 140% at 18% 0%, rgba(255, 255, 255, .8), transparent 55%),
     linear-gradient(150deg, #fffdf7 0%, #fdf6e6 26%, #f8ecd2 52%, #fdf3e0 74%, #fffaf0 100%);
   border: 1.5px solid rgba(204, 159, 77, .45);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .8),
-    inset 0 0 50px rgba(238, 203, 132, .28),
-    0 10px 30px rgba(204, 159, 77, .22),
-    0 30px 70px rgba(140, 100, 140, .2),
-    0 60px 130px rgba(140, 100, 140, .14);
+    inset 0 0 32px rgba(238, 203, 132, .26),
+    0 10px 30px rgba(204, 159, 77, .2),
+    0 34px 76px rgba(140, 100, 140, .18);
   animation: inviteFloat 6s ease-in-out infinite;
 }
 .invite-lux-card > * { position: relative; z-index: 2; }
@@ -1729,8 +1726,8 @@ body.loaded .hero-decor .deco { opacity: .9; }
   border-radius: var(--radius-md);
   background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(238,203,132,.28));
   border: 1px solid rgba(255,246,223,.7);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(9px) saturate(150%);
+  -webkit-backdrop-filter: blur(9px) saturate(150%);
   box-shadow:
     0 10px 28px rgba(204,159,77,.3),
     inset 0 1px 1px rgba(255,255,255,.7),
@@ -1924,7 +1921,7 @@ body.loaded .hero-decor .deco { opacity: .9; }
 .cal-highlight-label i { font-style: normal; color: var(--c-ink-soft); }
 
 /* ---------------------------- Location ---------------------------- */
-.location-section { z-index: 1; padding-block: clamp(1.5rem, 4vw, 2.5rem); gap: 0; }
+.location-section { z-index: 1; padding-block: clamp(2.5rem, 6vw, 4rem); gap: 0; }
 
 /* ambient light rays behind the whole section */
 .location-rays {
@@ -1989,8 +1986,7 @@ body.loaded .hero-decor .deco { opacity: .9; }
   border: 1px solid rgba(238,203,132,.45);
   box-shadow:
     var(--glass-shadow),
-    0 0 0 1px rgba(238,203,132,.2),
-    0 0 60px rgba(238,203,132,.24),
+    0 0 34px rgba(238,203,132,.2),
     inset 0 1px 0 rgba(255,255,255,.65);
 }
 
@@ -2020,14 +2016,13 @@ body.loaded .hero-decor .deco { opacity: .9; }
   border-radius: 40px 44px 38px 42px;
   padding: 9px;
   background: linear-gradient(160deg, rgba(255,255,255,.62), rgba(238,203,132,.3) 55%, rgba(255,253,250,.58));
-  backdrop-filter: blur(8px) saturate(150%);
-  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  backdrop-filter: blur(6px) saturate(140%);
+  -webkit-backdrop-filter: blur(6px) saturate(140%);
   border: 2px solid rgba(238,203,132,.85);
   box-shadow:
-    0 0 0 5px rgba(255,253,250,.8),
-    0 0 0 7px rgba(238,203,132,.5),
-    0 34px 64px -18px rgba(140,100,140,.4),
-    0 0 55px rgba(238,203,132,.4),
+    0 0 0 6px rgba(255,253,250,.75),
+    0 24px 48px -16px rgba(140,100,140,.4),
+    0 0 30px rgba(238,203,132,.35),
     inset 0 1px 0 rgba(255,255,255,.6);
 }
 /* soft golden bloom breathing behind the frame */
@@ -2038,7 +2033,7 @@ body.loaded .hero-decor .deco { opacity: .9; }
   z-index: -1;
   border-radius: 50px;
   background: radial-gradient(circle, rgba(238,203,132,.5), rgba(243,185,211,.18) 45%, transparent 72%);
-  filter: blur(30px);
+  filter: blur(20px);
   opacity: .7;
   animation: frameGlowPulse 4.5s ease-in-out infinite;
   pointer-events: none;
@@ -2143,8 +2138,8 @@ body.loaded .hero-decor .deco { opacity: .9; }
   color: var(--c-ink);
   background: rgba(255,255,255,.4);
   border: 1px solid rgba(238,203,132,.5);
-  backdrop-filter: blur(10px) saturate(150%);
-  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(7px) saturate(140%);
+  -webkit-backdrop-filter: blur(7px) saturate(140%);
   box-shadow: 0 6px 16px rgba(140,100,140,.14), inset 0 1px 0 rgba(255,255,255,.55);
   transition: transform var(--dur-fast) var(--ease-lux), box-shadow var(--dur-fast) var(--ease-lux), background var(--dur-fast) var(--ease-lux);
 }
@@ -2250,7 +2245,7 @@ body.loaded .hero-decor .deco { opacity: .9; }
   position: absolute;
   inset: -45% -15%;
   background: radial-gradient(circle at center, rgba(255, 246, 224, .3) 0%, rgba(238, 203, 132, .16) 45%, transparent 72%);
-  filter: blur(30px);
+  filter: blur(20px);
   z-index: -1;
   pointer-events: none;
 }
@@ -2464,14 +2459,120 @@ body.loaded .hero-decor .deco { opacity: .9; }
   100% { transform: scaleY(.3); }
 }
 
+/* ---------------------------- Scroll performance guard ----------------------------
+   These are the only animations on the page that force a per-frame repaint
+   (background-position sweeps, animated filter/box-shadow) rather than a
+   cheap GPU-composited transform/opacity change. Pausing just these while
+   .is-scrolling is set (see initScrollPerfGuard in script.js) removes the
+   actual jank source during scroll without stopping any GPU-friendly
+   animation, and everything resumes the instant scrolling stops. */
+body.is-scrolling::before { animation-play-state: paused; }
+body.is-scrolling .light-rays,
+body.is-scrolling .location-rays { animation-play-state: paused; }
+body.is-scrolling .invite-eyebrow-lux { animation-play-state: paused; }
+body.is-scrolling .inl-shine { animation-play-state: paused, paused; }
+body.is-scrolling .ending-name { animation-play-state: running, paused; }
+body.is-scrolling .cal-day.highlight { animation-play-state: paused; }
+body.is-scrolling .hero-textcard.in-view { animation-play-state: running, running, paused; }
+body.is-scrolling .hero-photo-frame { animation-play-state: paused, running; }
+body.is-scrolling .lux1-frame { animation-play-state: paused, running; }
+
 /* ---------------------------- Responsive ---------------------------- */
 @media (max-width: 640px) {
   .section-nav { display: none; }
   .photo-placeholder { max-height: 62vh; }
 }
 
+/* ---------------------------- Mobile: contain decorative blur/glow leaks ----------------------------
+   Desktop is untouched — every rule here only fires under 640px. On small
+   viewports the same fixed-pixel blur() / box-shadow spreads used on desktop
+   become large relative to the shrunken cards, so ambient glows that were
+   meant to stay tucked behind their card bleed past its rounded edge. Cards
+   whose only children are the glow/petal decorations get a hard `overflow:
+   hidden` clip; cards that also host intentional edge-floating emoji (baby
+   frames, hero photo, destination card) keep their overflow and instead get
+   a smaller inset/blur so the halo stays inside the card. Blur radii are
+   also trimmed generally for scroll performance on mobile GPUs. */
+@media (max-width: 640px) {
+  /* Countdown — clip the petal/sparkle particle field to the glass card
+     instead of letting it spill above/beside it (was overflow: visible) */
+  .countdown-card { overflow: hidden; }
+  .cd-card {
+    box-shadow:
+      0 6px 16px rgba(204,159,77,.25),
+      inset 0 1px 1px rgba(255,255,255,.7),
+      0 0 8px rgba(238,203,132,.25);
+  }
+
+  /* Google Map — clip the ambient bloom to the frame's own rounded corners
+     instead of letting it bleed past the destination card */
+  .dc-map-frame { overflow: hidden; }
+  .dc-map-frame::before { filter: blur(14px); }
+  .destination-card {
+    box-shadow:
+      var(--glass-shadow),
+      0 0 0 1px rgba(238,203,132,.2),
+      0 0 24px rgba(238,203,132,.2),
+      inset 0 1px 0 rgba(255,255,255,.65);
+  }
+
+  /* Buttons — tone down the oversized colored shadow on the full-width CTA */
+  .maps-btn { box-shadow: 0 8px 18px rgba(204,159,77,.35); }
+  .maps-btn-lux {
+    box-shadow: 0 10px 24px rgba(204,159,77,.4), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+
+  /* Cards — the 2x2 gallery frame has no escaping decorations, so clip it
+     outright; the two hero-gallery frames keep floating sparkle/baby emoji
+     just outside their edge, so those glows are only shrunk, not clipped */
+  .frame { overflow: hidden; border-radius: var(--radius-lg); }
+  .frame-glow { inset: -4%; filter: blur(10px); }
+  .lux1-glow { inset: 16% 18%; filter: blur(18px); }
+  .lux2-glow { inset: 14% 16%; filter: blur(18px); }
+
+  .invite-lux-card { overflow: hidden; }
+  .invite-lux-card {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .8),
+      inset 0 0 36px rgba(238, 203, 132, .24),
+      0 8px 20px rgba(204, 159, 77, .18),
+      0 18px 40px rgba(140, 100, 140, .16);
+  }
+  .hero-textcard {
+    box-shadow:
+      0 0 46px 4px rgba(255, 214, 153, .28),
+      0 20px 46px rgba(140, 100, 140, .18),
+      0 10px 24px rgba(204, 159, 77, .2),
+      inset 0 1px 0 rgba(255, 255, 255, .9),
+      inset 0 0 0 1px rgba(255, 241, 209, .55),
+      inset 0 0 40px rgba(255, 248, 230, .5);
+  }
+
+  /* Decorative backgrounds — shrink the ambient text/photo halos so they
+     stay proportionate to the smaller mobile layout instead of overshooting
+     past their own text/frame into neighboring sections */
+  .hero-title::before { inset: -18% -8%; filter: blur(20px); }
+  .eyebrow-inner::before { inset: -30% -10%; filter: blur(12px); }
+  .ending-title::before { inset: -22% -8%; filter: blur(16px); }
+  .invite-lux-glow { inset: -8%; }
+  .hpf-outer-glow { filter: blur(22px); }
+
+  /* Performance — lighter backdrop-filter blur on mobile GPUs */
+  .glass,
+  .hero-textcard,
+  .invite-lux-card,
+  .dc-map-frame,
+  .lux1-inner,
+  .lux2-inner,
+  .cd-card,
+  .loc-chip {
+    backdrop-filter: blur(10px) saturate(150%);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+  }
+}
+
 @media (min-width: 1440px) {
-  .section { padding-inline: 4rem; padding-block: 2.5rem; }
+  .section { padding-inline: 4rem; padding-block: 4.5rem; }
   .invite-lux-card, .calendar-card { padding: 3rem 3.5rem; }
   .destination-card { padding-inline: 3rem; }
   .countdown-card { padding: 2.4rem 3.5rem; }
