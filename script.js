@@ -233,8 +233,8 @@
   // still partly visible) and a strict one-at-a-time queue, so only a
   // single photo is ever mid-reveal — and therefore only a single photo
   // ever needs a compositor layer (see the ".is-revealing" mobile CSS) —
-  // at any moment during the guided scroll. Desktop keeps the original
-  // parallel behavior untouched.
+  // at any moment while scrolling. Desktop keeps the original parallel
+  // behavior untouched.
   function initScrollReveal() {
     var allTargets = Array.prototype.slice.call(
       document.querySelectorAll("[data-reveal]")
@@ -384,192 +384,6 @@
         }, 200);
       },
       { passive: true }
-    );
-  }
-
-  /* ---------------------------- Auto guided scroll ---------------------------- */
-  // A locked, unhurried top-to-bottom cinematic scroll that begins once the
-  // preloader clears: manual scrolling (wheel, touch, trackpad, keyboard) is
-  // intercepted for the duration so the presentation can't be interrupted or
-  // jumped ahead of. It unlocks — instantly and permanently — the moment the
-  // visitor double-clicks/double-taps, or the moment it naturally reaches
-  // the bottom of the page. It only ever runs once per page load.
-  //
-  // Root-cause note: this used to call window.scrollTo(x, y) every rAF
-  // frame, but the site sets `html { scroll-behavior: smooth }` (for the
-  // nav-dot anchor links) — and the 2-argument scrollTo form always defers
-  // to that CSS property. Every ~16ms frame was therefore starting its own
-  // smooth-scroll animation toward a target only ~1px further down,
-  // cancelling the previous one before it had any real velocity, so the
-  // page looked locked instead of gliding. The `.scroll-locked` class (see
-  // style.css) forces `scroll-behavior: auto` back on for the duration, so
-  // each scrollTo() below lands as an exact, un-eased jump — 60 tiny jumps
-  // a second read as one smooth glide.
-  function initAutoGuidedScroll() {
-    if (prefersReducedMotion) return;
-
-    // The visitor must land at the very top for the guided presentation to
-    // make sense (e.g. not a reload restored mid-page or a #hash landing).
-    if (window.scrollY !== 0) return;
-
-    // Adaptive cruise speed — touch-primary devices read a bit slower than
-    // pointer-primary ones so the pace still feels natural on a small screen.
-    var isMobile = window.matchMedia("(pointer: coarse)").matches;
-    var BASE_SPEED = isMobile ? 100 : 130; // px/s — mobile 90–110, desktop 120–140
-    var DECEL_ZONE_RATIO = 0.1; // begin easing out over the final 10% of the page
-    var DECEL_ZONE_MAX = 500; // px — but never a runway longer than "a few hundred px"
-    var DECEL_MIN_FACTOR = 0.15; // keeps easing forward instead of asymptotically stalling
-    var START_DELAY = 900; // ms after the preloader clears, letting the hero entrance breathe
-    var DOUBLE_TAP_MS = 350;
-    var DOUBLE_TAP_DIST = 40; // px — max finger drift allowed between the two taps
-
-    // Keys that natively page/scroll the viewport; everything else (Tab,
-    // Enter, arrow-left/right, etc.) is left alone so it keeps working.
-    var SCROLL_KEYS = {
-      " ": true,
-      Spacebar: true,
-      PageUp: true,
-      PageDown: true,
-      Home: true,
-      End: true,
-      ArrowUp: true,
-      ArrowDown: true,
-    };
-
-    var html = document.documentElement;
-    var rafId = null;
-    var done = false; // permanent: once true, nothing below ever runs again
-
-    function preventWheel(e) {
-      e.preventDefault();
-    }
-    function preventTouchMove(e) {
-      e.preventDefault();
-    }
-    function preventKeyScroll(e) {
-      if (SCROLL_KEYS[e.key]) e.preventDefault();
-    }
-    function onDblClick() {
-      stop();
-    }
-    function onVisibilityChange() {
-      if (document.hidden) stop();
-    }
-
-    // Native "dblclick" isn't reliably synthesized from a double-tap on
-    // touch devices, so double-tap is detected here directly — and its
-    // second touchend is prevented so the browser doesn't also read it as
-    // a double-tap-to-zoom gesture.
-    var lastTapTime = 0;
-    var lastTapX = 0;
-    var lastTapY = 0;
-    function onTouchEnd(e) {
-      var touch = e.changedTouches && e.changedTouches[0];
-      if (!touch) return;
-      var now = Date.now();
-      var dx = touch.clientX - lastTapX;
-      var dy = touch.clientY - lastTapY;
-      var isDoubleTap =
-        now - lastTapTime < DOUBLE_TAP_MS &&
-        Math.sqrt(dx * dx + dy * dy) < DOUBLE_TAP_DIST;
-
-      lastTapTime = isDoubleTap ? 0 : now;
-      lastTapX = touch.clientX;
-      lastTapY = touch.clientY;
-
-      if (isDoubleTap) {
-        e.preventDefault();
-        stop();
-      }
-    }
-
-    // Locking and arming the unlock triggers happen together so there is
-    // never a moment where scroll is blocked with no way out.
-    function lock() {
-      html.classList.add("scroll-locked");
-      document.body.classList.add("scroll-locked");
-      window.addEventListener("wheel", preventWheel, { passive: false });
-      window.addEventListener("touchmove", preventTouchMove, { passive: false });
-      window.addEventListener("keydown", preventKeyScroll, { passive: false });
-      document.addEventListener("dblclick", onDblClick, true);
-      document.addEventListener("touchend", onTouchEnd, { passive: false, capture: true });
-      document.addEventListener("visibilitychange", onVisibilityChange);
-    }
-
-    function unlock() {
-      html.classList.remove("scroll-locked");
-      document.body.classList.remove("scroll-locked");
-      window.removeEventListener("wheel", preventWheel, { passive: false });
-      window.removeEventListener("touchmove", preventTouchMove, { passive: false });
-      window.removeEventListener("keydown", preventKeyScroll, { passive: false });
-      document.removeEventListener("dblclick", onDblClick, true);
-      document.removeEventListener("touchend", onTouchEnd, true);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-    }
-
-    function stop() {
-      if (done) return;
-      done = true;
-      if (rafId) window.cancelAnimationFrame(rafId);
-      unlock();
-    }
-
-    function run() {
-      if (done) return;
-      var max = html.scrollHeight - window.innerHeight;
-      if (max <= 0 || window.scrollY !== 0) {
-        stop(); // nothing to scroll, or something moved during the delay
-        return;
-      }
-
-      var lastTime = null;
-
-      function step(now) {
-        if (done) return;
-        if (lastTime === null) lastTime = now;
-        var dt = now - lastTime;
-        lastTime = now;
-
-        var currentMax = html.scrollHeight - window.innerHeight;
-        var remaining = currentMax - window.scrollY;
-
-        // Ease speed down across the final stretch instead of cutting it
-        // abruptly — a smoothstep curve (zero slope at both ends) so the
-        // deceleration itself feels cinematic rather than mechanical, with
-        // a speed floor so it keeps gliding forward instead of crawling
-        // asymptotically toward the edge.
-        var decelZone = Math.min(currentMax * DECEL_ZONE_RATIO, DECEL_ZONE_MAX);
-        var speedFactor = 1;
-        if (decelZone > 0 && remaining < decelZone) {
-          var t = Math.max(0, remaining / decelZone); // 1 → 0 approaching the bottom
-          var eased = t * t * (3 - 2 * t); // smoothstep
-          speedFactor = Math.max(DECEL_MIN_FACTOR, eased);
-        }
-
-        var next = window.scrollY + (BASE_SPEED * speedFactor * dt) / 1000;
-
-        // Clamp precisely to the bottom so the stop is graceful — no
-        // overscroll or bounce past the end of the page — then unlock.
-        if (next >= currentMax) {
-          window.scrollTo(window.scrollX, currentMax);
-          stop();
-          return;
-        }
-
-        window.scrollTo(window.scrollX, next);
-        rafId = window.requestAnimationFrame(step);
-      }
-
-      rafId = window.requestAnimationFrame(step);
-    }
-
-    window.addEventListener(
-      "preloaderFinished",
-      function () {
-        lock();
-        window.setTimeout(run, START_DELAY);
-      },
-      { once: true }
     );
   }
 
@@ -1082,7 +896,6 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     safeInit(initPreloader);
-    safeInit(initAutoGuidedScroll);
     safeInit(initBubbles);
     safeInit(initHeroAtmosphere);
     safeInit(initTextcardPetals);

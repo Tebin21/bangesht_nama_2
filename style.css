@@ -97,18 +97,6 @@ body {
 
 body.locked { overflow: hidden; height: 100vh; }
 
-/* During the automatic guided scroll, native scroll input is intercepted
-   in JS (wheel/touchmove/keydown). scroll-behavior must also be forced back
-   to "auto" here: the site's default `html { scroll-behavior: smooth }`
-   below (used for the nav-dot anchor links) would otherwise turn every
-   single requestAnimationFrame scrollTo() call into its own smooth-scroll
-   animation that restarts every ~16ms — which visually stalls the page
-   almost in place instead of gliding. Scroll-snap is suspended too so the
-   browser can't tug the position back toward a section boundary mid-glide,
-   and overscroll-behavior stops any rubber-band bounce past the edges. */
-html.scroll-locked { scroll-behavior: auto; scroll-snap-type: none; }
-body.scroll-locked { overscroll-behavior-y: none; }
-
 /* Animated gradient background layer, fixed behind everything */
 body::before {
   content: "";
@@ -2560,20 +2548,20 @@ body.is-scrolling .lux1-frame { animation-play-state: paused, running; }
   }
 }
 
-/* ---------------------------- Mobile: guided-scroll jank fix ----------------------------
+/* ---------------------------- Mobile: decorative pulse jank fix ----------------------------
    Root cause of the mobile-only stutter: several *continuous* transform:scale
    "pulse" animations (frameGlowPulse / twinkle / bokehDrift) sit directly behind
    or beside the gallery photos, each layered on top of an element with a
    static filter: blur(). A desktop GPU composites an animated-transform layer
    with a static filter cheaply and keeps it cached; many low/mid-range mobile
-   GPUs cannot keep several such filtered layers cached at once, so under the
-   guided auto-scroll's forced ~60 fps scrollTo() loop those layers get
-   discarded and rebuilt on frames instead of just recomposited — the dropped
-   frames make the pulsing glows (and the images sitting right next to them)
-   read as if they were jittering/zooming. No photo ever had a scroll-linked
-   scale rule; this was a compositor-overload artifact that only shows up on
-   weaker mobile GPUs. Freezing these decorative pulses on mobile (they still
-   render at their resting opacity, just static) removes the load entirely.
+   GPUs cannot keep several such filtered layers cached at once while scrolling,
+   so those layers get discarded and rebuilt on frames instead of just
+   recomposited — the dropped frames make the pulsing glows (and the images
+   sitting right next to them) read as if they were jittering/zooming. No
+   photo ever had a scroll-linked scale rule; this was a compositor-overload
+   artifact that only shows up on weaker mobile GPUs. Freezing these
+   decorative pulses on mobile (they still render at their resting opacity,
+   just static) removes the load entirely.
    Desktop is completely untouched — every rule below only fires under 640px. */
 @media (max-width: 640px) {
   .frame-glow,
@@ -2596,82 +2584,30 @@ body.is-scrolling .lux1-frame { animation-play-state: paused, running; }
 
   /* The one-time scroll-into-view reveal on the photos themselves also
      scaled them up from .85/.86 → 1 — a real "zoom" on mobile the instant
-     each image entered the viewport during the guided scroll. Desktop keeps
-     the scale (it's smooth there); mobile keeps only opacity + a small
-     translateY, and drops the filter-blur transition too (frame-reveal /
-     blur-reveal both animated a static blur alongside it) — no photo wrapper
-     animates anything but opacity/translateY on mobile now. */
+     each image entered the viewport. Desktop keeps the scale (it's smooth
+     there); mobile keeps only opacity + a small translateY, and drops the
+     filter-blur transition too (frame-reveal / blur-reveal both animated a
+     static blur alongside it) — no photo wrapper animates anything but
+     opacity/translateY on mobile now. */
   [data-reveal="fade-zoom"]    { transform: translateY(14px); }
   [data-reveal="frame-reveal"] { transform: translateY(16px); filter: blur(0); }
   [data-reveal="blur-reveal"]  { transform: translateY(16px); filter: blur(0); }
   [data-reveal="map-fade"]     { transform: translateY(12px); }
-
-  /* backdrop-filter is the single most expensive property a mobile
-     compositor runs, because it has to resample whatever is newly
-     composited behind it on every frame the page is actively scrolling.
-     Dropping it entirely for the few seconds the guided auto-scroll is in
-     control removes that cost exactly when 60fps matters most; it's back
-     the instant the guided scroll ends (double-tap / reaching the bottom
-     removes .scroll-locked from <body>), so the premium look is unaffected
-     everywhere else. */
-  body.scroll-locked .glass,
-  body.scroll-locked .hero-textcard,
-  body.scroll-locked .invite-lux-card,
-  body.scroll-locked .dc-map-frame,
-  body.scroll-locked .lux1-inner,
-  body.scroll-locked .lux2-inner,
-  body.scroll-locked .frame-photo-inner,
-  body.scroll-locked .hero-photo-glass,
-  body.scroll-locked .cd-card,
-  body.scroll-locked .loc-chip {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
 }
 
 /* ---------------------------- Mobile: one active image at a time ----------------------------
-   Second pass. Besides the decorative glow pulses, three more things kept
-   photo wrappers busy on mobile: (1) their continuous float animations
-   (heroPhotoFloat / frameFloat1 / frameFloat2) and the sheen-sweep overlay
-   inside each frame never stopped, so every wrapper was permanently
-   compositor-promoted; (2) hover/tap could still fire a transform + box-
-   shadow transition on a frame mid-guided-scroll (touchstart isn't part of
-   the guided-scroll input lock); (3) every gallery figure carried a
-   permanent `will-change: transform, opacity, filter` from page load,
-   which alone is enough to force the mobile compositor to keep a layer for
-   every photo cached at once, whether or not anything was animating.
-   JS (see initScrollReveal in script.js) now reveals these figures strictly
-   one at a time — the reveal observer only fires past a higher 0.55
-   threshold, and won't start the next photo's fade until the previous one's
-   ~0.9s transition has actually finished — and only tags the one currently
-   fading with `.is-revealing`, which is the only time it needs a layer.
+   Every gallery figure used to carry a permanent `will-change: transform,
+   opacity, filter` from page load, which alone is enough to force the mobile
+   compositor to keep a layer for every photo cached at once, whether or not
+   anything was animating. JS (see initScrollReveal in script.js) reveals
+   these figures strictly one at a time on mobile — the reveal observer only
+   fires past a higher 0.55 threshold, and won't start the next photo's fade
+   until the previous one's ~0.9s transition has actually finished — and only
+   tags the one currently fading with `.is-revealing`, which is the only time
+   it needs a layer.
    Desktop is untouched: everything here is gated to mobile viewports and
    the JS branch that drives it only runs there too. */
 @media (max-width: 640px) {
-  /* Stop the continuous transform animations on the photo wrappers
-     themselves for the duration of the guided scroll — floats and sheens
-     both animate `transform`, and neither needs to keep running while the
-     page is doing the moving. */
-  body.scroll-locked .lux1-frame,
-  body.scroll-locked .lux2-frame,
-  body.scroll-locked .frame-photo-inner::before,
-  body.scroll-locked .lux1-inner::after,
-  body.scroll-locked .lux2-inner::after {
-    animation-play-state: paused;
-  }
-
-  /* Touch input that isn't wheel/touchmove/keydown still reaches the page
-     during the guided scroll, so a stray tap could otherwise still trigger
-     the hover/tap transform + box-shadow transition on a frame. Removing
-     them from hit-testing while locked means that state can never toggle
-     until the guided scroll hands control back. img7's frame has no hover
-     effect at all, so it's excluded here on purpose. */
-  body.scroll-locked .frame,
-  body.scroll-locked .lux1-frame,
-  body.scroll-locked .lux2-frame {
-    pointer-events: none;
-  }
-
   /* Gallery figures no longer hold a standing compositor layer — only the
      one actively fading in (tagged `.is-revealing` by the JS queue) does. */
   .hero-photo-wrap[data-reveal],
