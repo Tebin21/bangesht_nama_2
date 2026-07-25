@@ -435,7 +435,7 @@
     );
   }
 
-  /* ---------------------------- Live countdown + flower particles ---------------------------- */
+  /* ---------------------------- Live countdown ---------------------------- */
   function initCountdown() {
     var els = {
       days: document.getElementById("cdDays"),
@@ -443,107 +443,12 @@
       minutes: document.getElementById("cdMinutes"),
       seconds: document.getElementById("cdSeconds"),
     };
-    var particles = document.getElementById("countdownParticles");
     if (!els.days || !els.hours || !els.minutes || !els.seconds) return;
 
     var target = new Date(2026, 7, 8, 0, 0, 0).getTime(); // 08 August 2026
-    var FLOWERS = ["🌸", "🌺", "🌼", "🌷"];
-    var MAX_PARTICLES = 24;
 
-    function pick(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
     function pad(n) {
       return String(n).padStart(2, "0");
-    }
-
-    function spawn(el) {
-      if (!particles) return;
-      if (particles.childElementCount >= MAX_PARTICLES) return;
-      particles.appendChild(el);
-      var cleanup = function () {
-        el.remove();
-      };
-      el.addEventListener("animationend", cleanup);
-      // Safety net in case the animation event never fires.
-      window.setTimeout(cleanup, 6000);
-    }
-
-    function emitTiny() {
-      if (prefersReducedMotion) return;
-      var el = document.createElement("span");
-      el.className = "cd-petal cd-petal--tiny";
-      el.textContent = pick(FLOWERS);
-      el.style.setProperty("--px", 15 + Math.random() * 70 + "%");
-      el.style.setProperty("--psz", (0.6 + Math.random() * 0.35).toFixed(2) + "rem");
-      el.style.setProperty("--pdur", (2 + Math.random() * 1) + "s");
-      el.style.setProperty("--pdx", Math.round(Math.random() * 40 - 20) + "px");
-      el.style.setProperty("--prot", Math.round(Math.random() * 160 - 80) + "deg");
-      spawn(el);
-    }
-
-    function emitMedium() {
-      if (prefersReducedMotion) return;
-      var el = document.createElement("span");
-      el.className = "cd-petal cd-petal--medium";
-      el.textContent = pick(FLOWERS);
-      var px = 15 + Math.random() * 70;
-      el.style.setProperty("--px", px + "%");
-      el.style.setProperty("--psz", (1 + Math.random() * 0.4).toFixed(2) + "rem");
-      el.style.setProperty("--pdur", (2.8 + Math.random() * 1) + "s");
-      el.style.setProperty("--pdx", Math.round(Math.random() * 50 - 25) + "px");
-      el.style.setProperty("--prot", Math.round(Math.random() * 220 - 110) + "deg");
-      spawn(el);
-
-      for (var i = 0; i < 3; i++) {
-        var sp = document.createElement("span");
-        sp.className = "cd-sparkle";
-        sp.textContent = "✨";
-        sp.style.setProperty("--px", px + (Math.random() * 16 - 8) + "%");
-        sp.style.setProperty("--psz", (0.5 + Math.random() * 0.3).toFixed(2) + "rem");
-        sp.style.setProperty("--pdur", (0.8 + Math.random() * 0.6) + "s");
-        sp.style.setProperty("--pdx", Math.round(Math.random() * 24 - 12) + "px");
-        spawn(sp);
-      }
-    }
-
-    function emitLarge() {
-      if (prefersReducedMotion) return;
-      var el = document.createElement("span");
-      el.className = "cd-petal cd-petal--large";
-      el.textContent = pick(FLOWERS);
-      el.style.setProperty("--px", 25 + Math.random() * 50 + "%");
-      el.style.setProperty("--psz", (1.5 + Math.random() * 0.5).toFixed(2) + "rem");
-      el.style.setProperty("--pdur", (3.6 + Math.random() * 1.2) + "s");
-      el.style.setProperty("--pdx", Math.round(Math.random() * 30 - 15) + "px");
-      el.style.setProperty("--prot", Math.round(Math.random() * 260 - 130) + "deg");
-      spawn(el);
-    }
-
-    function emitBurst() {
-      if (prefersReducedMotion) return;
-      var count = 8 + Math.floor(Math.random() * 7); // 8–14
-      for (var i = 0; i < count; i++) {
-        (function (delay) {
-          window.setTimeout(function () {
-            var el = document.createElement("span");
-            el.className = "cd-petal cd-petal--burst";
-            el.textContent = pick(FLOWERS.concat(["✨"]));
-            var angle = Math.random() * Math.PI * 2;
-            var dist = 60 + Math.random() * 110;
-            el.style.setProperty("--px", 50 + "%");
-            el.style.setProperty("--psz", (0.7 + Math.random() * 0.7).toFixed(2) + "rem");
-            el.style.setProperty("--pdur", (3 + Math.random() * 1.4) + "s");
-            el.style.setProperty("--bx", Math.round(Math.cos(angle) * dist) + "px");
-            el.style.setProperty("--by", Math.round(Math.sin(angle) * dist - 40) + "px");
-            el.style.setProperty("--prot", Math.round(Math.random() * 360) + "deg");
-            if (Math.random() > 0.6) {
-              el.style.setProperty("--pblur", "blur(.4px)");
-            }
-            spawn(el);
-          }, delay);
-        })(i * 40);
-      }
     }
 
     function bump(el) {
@@ -573,22 +478,10 @@
       els.seconds.textContent = pad(parts.seconds);
 
       if (prev) {
-        if (parts.seconds !== prev.seconds) {
-          bump(els.seconds);
-          emitTiny();
-        }
-        if (parts.minutes !== prev.minutes) {
-          bump(els.minutes);
-          emitMedium();
-        }
-        if (parts.hours !== prev.hours) {
-          bump(els.hours);
-          emitLarge();
-        }
-        if (parts.days !== prev.days) {
-          bump(els.days);
-          emitBurst();
-        }
+        if (parts.seconds !== prev.seconds) bump(els.seconds);
+        if (parts.minutes !== prev.minutes) bump(els.minutes);
+        if (parts.hours !== prev.hours) bump(els.hours);
+        if (parts.days !== prev.days) bump(els.days);
       }
       prev = parts;
 
