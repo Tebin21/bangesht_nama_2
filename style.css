@@ -269,6 +269,8 @@ body::before {
   will-change: transform, opacity, filter;
 }
 [data-reveal="fade-up"]      { transform: translateY(50px); }
+/* img7's frame must never move during its reveal — opacity fade only, no translateY. */
+.hero-photo-wrap[data-reveal="fade-up"] { transform: none; }
 [data-reveal="fade-zoom"]    { transform: scale(.85); }
 [data-reveal="blur-reveal"]  { filter: blur(16px); transform: translateY(20px); }
 [data-reveal="parallax-scale"] { transform: translateY(70px) scale(.9); }
@@ -987,19 +989,11 @@ body.loaded .hero-decor .deco { opacity: .9; }
     var(--c-gold) 0%, #fff6df 22%, var(--c-pink-deep) 48%,
     var(--c-gold-deep) 74%, #fff8e6 100%);
   background-size: 220% 220%;
+  background-position: 0% 30%;
   box-shadow:
     0 34px 80px rgba(140,100,140,.3),
     0 8px 24px rgba(204,159,77,.35),
     0 0 0 1px rgba(255,255,255,.5) inset;
-  animation: goldShift 9s ease-in-out infinite, heroPhotoFloat 7.5s ease-in-out infinite;
-  transition: box-shadow var(--dur-med) var(--ease-lux);
-}
-.hero-photo-frame:hover {
-  box-shadow: 0 42px 92px rgba(140,100,140,.36), 0 10px 30px rgba(204,159,77,.45), 0 0 46px rgba(238,203,132,.5), 0 0 0 1px rgba(255,255,255,.6) inset;
-}
-@keyframes heroPhotoFloat {
-  0%, 100% { transform: translateY(var(--py, 0px)) rotate(-.3deg); }
-  50%      { transform: translateY(calc(var(--py, 0px) - 14px)) rotate(.3deg); }
 }
 
 .hero-photo-glass {
@@ -1027,22 +1021,12 @@ body.loaded .hero-decor .deco { opacity: .9; }
   justify-content: center;
   box-shadow: inset 0 0 30px rgba(255,255,255,.4);
 }
-.hero-photo-inner::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  background: linear-gradient(120deg, rgba(255,255,255,.5), transparent 55%);
-  animation: sheenSweep 7.5s ease-in-out infinite;
-  pointer-events: none;
-}
 .hero-photo-inner img {
   position: relative;
   z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .hero-photo-caption {
@@ -2480,7 +2464,6 @@ body.is-scrolling .inl-shine { animation-play-state: paused, paused; }
 body.is-scrolling .ending-name { animation-play-state: running, paused; }
 body.is-scrolling .cal-day.highlight { animation-play-state: paused; }
 body.is-scrolling .hero-textcard.in-view { animation-play-state: running, running, paused; }
-body.is-scrolling .hero-photo-frame { animation-play-state: paused, running; }
 body.is-scrolling .lux1-frame { animation-play-state: paused, running; }
 
 /* ---------------------------- Responsive ---------------------------- */
@@ -2669,13 +2652,11 @@ body.is-scrolling .lux1-frame { animation-play-state: paused, running; }
      themselves for the duration of the guided scroll — floats and sheens
      both animate `transform`, and neither needs to keep running while the
      page is doing the moving. */
-  body.scroll-locked .hero-photo-frame,
   body.scroll-locked .lux1-frame,
   body.scroll-locked .lux2-frame,
   body.scroll-locked .frame-photo-inner::before,
   body.scroll-locked .lux1-inner::after,
-  body.scroll-locked .lux2-inner::after,
-  body.scroll-locked .hero-photo-inner::after {
+  body.scroll-locked .lux2-inner::after {
     animation-play-state: paused;
   }
 
@@ -2683,11 +2664,11 @@ body.is-scrolling .lux1-frame { animation-play-state: paused, running; }
      during the guided scroll, so a stray tap could otherwise still trigger
      the hover/tap transform + box-shadow transition on a frame. Removing
      them from hit-testing while locked means that state can never toggle
-     until the guided scroll hands control back. */
+     until the guided scroll hands control back. img7's frame has no hover
+     effect at all, so it's excluded here on purpose. */
   body.scroll-locked .frame,
   body.scroll-locked .lux1-frame,
-  body.scroll-locked .lux2-frame,
-  body.scroll-locked .hero-photo-frame {
+  body.scroll-locked .lux2-frame {
     pointer-events: none;
   }
 
