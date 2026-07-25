@@ -2631,11 +2631,14 @@ body.is-scrolling .lux1-frame { animation-play-state: paused, running; }
   /* The one-time scroll-into-view reveal on the photos themselves also
      scaled them up from .85/.86 → 1 — a real "zoom" on mobile the instant
      each image entered the viewport during the guided scroll. Desktop keeps
-     the scale (it's smooth there); mobile keeps the fade/blur but drops the
-     scale so no photo ever changes size while it's visible. */
-  [data-reveal="fade-zoom"]    { transform: translateY(26px); }
-  [data-reveal="frame-reveal"] { transform: translateY(30px); }
-  [data-reveal="map-fade"]     { transform: translateY(14px); }
+     the scale (it's smooth there); mobile keeps only opacity + a small
+     translateY, and drops the filter-blur transition too (frame-reveal /
+     blur-reveal both animated a static blur alongside it) — no photo wrapper
+     animates anything but opacity/translateY on mobile now. */
+  [data-reveal="fade-zoom"]    { transform: translateY(14px); }
+  [data-reveal="frame-reveal"] { transform: translateY(16px); filter: blur(0); }
+  [data-reveal="blur-reveal"]  { transform: translateY(16px); filter: blur(0); }
+  [data-reveal="map-fade"]     { transform: translateY(12px); }
 
   /* backdrop-filter is the single most expensive property a mobile
      compositor runs, because it has to resample whatever is newly
@@ -2657,6 +2660,66 @@ body.is-scrolling .lux1-frame { animation-play-state: paused, running; }
   body.scroll-locked .loc-chip {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+}
+
+/* ---------------------------- Mobile: one active image at a time ----------------------------
+   Second pass. Besides the decorative glow pulses, three more things kept
+   photo wrappers busy on mobile: (1) their continuous float animations
+   (heroPhotoFloat / frameFloat1 / frameFloat2) and the sheen-sweep overlay
+   inside each frame never stopped, so every wrapper was permanently
+   compositor-promoted; (2) hover/tap could still fire a transform + box-
+   shadow transition on a frame mid-guided-scroll (touchstart isn't part of
+   the guided-scroll input lock); (3) every gallery figure carried a
+   permanent `will-change: transform, opacity, filter` from page load,
+   which alone is enough to force the mobile compositor to keep a layer for
+   every photo cached at once, whether or not anything was animating.
+   JS (see initScrollReveal in script.js) now reveals these figures strictly
+   one at a time — the reveal observer only fires past a higher 0.55
+   threshold, and won't start the next photo's fade until the previous one's
+   ~0.9s transition has actually finished — and only tags the one currently
+   fading with `.is-revealing`, which is the only time it needs a layer.
+   Desktop is untouched: everything here is gated to mobile viewports and
+   the JS branch that drives it only runs there too. */
+@media (max-width: 640px) {
+  /* Stop the continuous transform animations on the photo wrappers
+     themselves for the duration of the guided scroll — floats and sheens
+     both animate `transform`, and neither needs to keep running while the
+     page is doing the moving. */
+  body.scroll-locked .hero-photo-frame,
+  body.scroll-locked .lux1-frame,
+  body.scroll-locked .lux2-frame,
+  body.scroll-locked .frame-photo-inner::before,
+  body.scroll-locked .lux1-inner::after,
+  body.scroll-locked .lux2-inner::after,
+  body.scroll-locked .hero-photo-inner::after {
+    animation-play-state: paused;
+  }
+
+  /* Touch input that isn't wheel/touchmove/keydown still reaches the page
+     during the guided scroll, so a stray tap could otherwise still trigger
+     the hover/tap transform + box-shadow transition on a frame. Removing
+     them from hit-testing while locked means that state can never toggle
+     until the guided scroll hands control back. */
+  body.scroll-locked .frame,
+  body.scroll-locked .lux1-frame,
+  body.scroll-locked .lux2-frame,
+  body.scroll-locked .hero-photo-frame {
+    pointer-events: none;
+  }
+
+  /* Gallery figures no longer hold a standing compositor layer — only the
+     one actively fading in (tagged `.is-revealing` by the JS queue) does. */
+  .hero-photo-wrap[data-reveal],
+  .photo-card[data-reveal],
+  .frame[data-reveal] {
+    will-change: auto;
+    transition-delay: 0s;
+  }
+  .hero-photo-wrap.is-revealing,
+  .photo-card.is-revealing,
+  .frame.is-revealing {
+    will-change: opacity, transform;
   }
 }
 

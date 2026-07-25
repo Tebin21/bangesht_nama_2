@@ -226,16 +226,40 @@
   }
 
   /* ---------------------------- Scroll reveal ---------------------------- */
+  // On mobile, the gallery/hero photos are pulled out of the generic
+  // parallel reveal below and given their own observer: a higher
+  // intersection threshold (they must be substantially on screen before
+  // starting, not just clipping into view while a neighboring section is
+  // still partly visible) and a strict one-at-a-time queue, so only a
+  // single photo is ever mid-reveal — and therefore only a single photo
+  // ever needs a compositor layer (see the ".is-revealing" mobile CSS) —
+  // at any moment during the guided scroll. Desktop keeps the original
+  // parallel behavior untouched.
   function initScrollReveal() {
-    var targets = document.querySelectorAll("[data-reveal]");
-    if (!targets.length) return;
+    var allTargets = Array.prototype.slice.call(
+      document.querySelectorAll("[data-reveal]")
+    );
+    if (!allTargets.length) return;
 
     if (!("IntersectionObserver" in window)) {
-      targets.forEach(function (t) {
+      allTargets.forEach(function (t) {
         t.classList.add("in-view");
       });
       return;
     }
+
+    var isMobile = window.matchMedia("(max-width: 640px)").matches;
+    var GALLERY_SELECTOR = ".hero-photo-wrap, .photo-card, .frame";
+
+    var galleryTargets = [];
+    var otherTargets = [];
+    allTargets.forEach(function (t) {
+      if (isMobile && t.matches(GALLERY_SELECTOR)) {
+        galleryTargets.push(t);
+      } else {
+        otherTargets.push(t);
+      }
+    });
 
     var observer = new IntersectionObserver(
       function (entries) {
@@ -248,9 +272,43 @@
       },
       { threshold: 0.2 }
     );
-
-    targets.forEach(function (t) {
+    otherTargets.forEach(function (t) {
       observer.observe(t);
+    });
+
+    if (!galleryTargets.length) return;
+
+    var GALLERY_REVEAL_MS = 950; // matches --dur-med (.9s) + a small safety margin
+    var queue = [];
+    var revealing = false;
+
+    function revealNext() {
+      if (revealing || !queue.length) return;
+      revealing = true;
+      var target = queue.shift();
+      target.classList.add("is-revealing");
+      target.classList.add("in-view");
+      window.setTimeout(function () {
+        target.classList.remove("is-revealing");
+        revealing = false;
+        revealNext();
+      }, GALLERY_REVEAL_MS);
+    }
+
+    var galleryObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            galleryObserver.unobserve(entry.target);
+            queue.push(entry.target);
+            revealNext();
+          }
+        });
+      },
+      { threshold: 0.55 }
+    );
+    galleryTargets.forEach(function (t) {
+      galleryObserver.observe(t);
     });
   }
 
