@@ -2594,6 +2594,72 @@ body.is-scrolling .lux1-frame { animation-play-state: paused, running; }
   }
 }
 
+/* ---------------------------- Mobile: guided-scroll jank fix ----------------------------
+   Root cause of the mobile-only stutter: several *continuous* transform:scale
+   "pulse" animations (frameGlowPulse / twinkle / bokehDrift) sit directly behind
+   or beside the gallery photos, each layered on top of an element with a
+   static filter: blur(). A desktop GPU composites an animated-transform layer
+   with a static filter cheaply and keeps it cached; many low/mid-range mobile
+   GPUs cannot keep several such filtered layers cached at once, so under the
+   guided auto-scroll's forced ~60 fps scrollTo() loop those layers get
+   discarded and rebuilt on frames instead of just recomposited — the dropped
+   frames make the pulsing glows (and the images sitting right next to them)
+   read as if they were jittering/zooming. No photo ever had a scroll-linked
+   scale rule; this was a compositor-overload artifact that only shows up on
+   weaker mobile GPUs. Freezing these decorative pulses on mobile (they still
+   render at their resting opacity, just static) removes the load entirely.
+   Desktop is completely untouched — every rule below only fires under 640px. */
+@media (max-width: 640px) {
+  .frame-glow,
+  .lux1-glow,
+  .lux2-glow,
+  .hpf-outer-glow,
+  .dc-map-frame::before,
+  .textcard-heart,
+  .textcard-sparkle,
+  .hpf-sparkle,
+  .hpf-heart,
+  .hpf-star,
+  .lux1-sparkle,
+  .lux1-star,
+  .lux2-heart,
+  .lux2-star,
+  .bokeh {
+    animation: none;
+  }
+
+  /* The one-time scroll-into-view reveal on the photos themselves also
+     scaled them up from .85/.86 → 1 — a real "zoom" on mobile the instant
+     each image entered the viewport during the guided scroll. Desktop keeps
+     the scale (it's smooth there); mobile keeps the fade/blur but drops the
+     scale so no photo ever changes size while it's visible. */
+  [data-reveal="fade-zoom"]    { transform: translateY(26px); }
+  [data-reveal="frame-reveal"] { transform: translateY(30px); }
+  [data-reveal="map-fade"]     { transform: translateY(14px); }
+
+  /* backdrop-filter is the single most expensive property a mobile
+     compositor runs, because it has to resample whatever is newly
+     composited behind it on every frame the page is actively scrolling.
+     Dropping it entirely for the few seconds the guided auto-scroll is in
+     control removes that cost exactly when 60fps matters most; it's back
+     the instant the guided scroll ends (double-tap / reaching the bottom
+     removes .scroll-locked from <body>), so the premium look is unaffected
+     everywhere else. */
+  body.scroll-locked .glass,
+  body.scroll-locked .hero-textcard,
+  body.scroll-locked .invite-lux-card,
+  body.scroll-locked .dc-map-frame,
+  body.scroll-locked .lux1-inner,
+  body.scroll-locked .lux2-inner,
+  body.scroll-locked .frame-photo-inner,
+  body.scroll-locked .hero-photo-glass,
+  body.scroll-locked .cd-card,
+  body.scroll-locked .loc-chip {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
 @media (min-width: 1440px) {
   .section { padding-inline: 4rem; padding-block: 4.5rem; }
   .invite-lux-card, .calendar-card { padding: 3rem 3.5rem; }
