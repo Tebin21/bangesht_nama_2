@@ -97,6 +97,18 @@ body {
 
 body.locked { overflow: hidden; height: 100vh; }
 
+/* During the automatic guided scroll, native scroll input is intercepted
+   in JS (wheel/touchmove/keydown). scroll-behavior must also be forced back
+   to "auto" here: the site's default `html { scroll-behavior: smooth }`
+   below (used for the nav-dot anchor links) would otherwise turn every
+   single requestAnimationFrame scrollTo() call into its own smooth-scroll
+   animation that restarts every ~16ms — which visually stalls the page
+   almost in place instead of gliding. Scroll-snap is suspended too so the
+   browser can't tug the position back toward a section boundary mid-glide,
+   and overscroll-behavior stops any rubber-band bounce past the edges. */
+html.scroll-locked { scroll-behavior: auto; scroll-snap-type: none; }
+body.scroll-locked { overscroll-behavior-y: none; }
+
 /* Animated gradient background layer, fixed behind everything */
 body::before {
   content: "";
@@ -1093,7 +1105,18 @@ body.loaded .hero-decor .deco { opacity: .9; }
 }
 
 @media (max-width: 640px) {
-  .hero-photo-frame { width: min(74vw, 32dvh, 300px); }
+  /* Kurdish Nastaliq script doesn't tolerate letter-spacing — the desktop
+     value pulls joined letterforms apart at small sizes, so mobile drops it
+     and locks the phrase to one line, letting the existing vw-based
+     font-size clamp shrink it to fit instead of wrapping/breaking. */
+  .eyebrow-text { letter-spacing: .02em; white-space: nowrap; }
+
+  /* Fixed-px frame padding eats a growing share of a shrinking frame,
+     skewing the inner photo window away from img7's aspect ratio and
+     leaving it "floating" inside the frame with visible gaps. Percentage
+     padding keeps the same proportion (and the same look) at every size. */
+  .hero-photo-frame { width: min(74vw, 32dvh, 300px); padding: 3.9%; }
+  .hero-photo-glass { padding: 3.2%; }
   .hero-textcard { padding: clamp(1.5rem, 2.6dvh, 2.1rem) clamp(1.4rem, 6vw, 2.1rem); }
   .textcard-leaf.tlf-tl { left: 44px; }
   .textcard-leaf.tlf-br { right: 44px; }
